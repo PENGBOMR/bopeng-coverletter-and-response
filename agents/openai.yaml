@@ -1,0 +1,4 @@
+interface:
+  display_name: "BoPeng Cover Letter & Reviewer Response"
+  short_description: "Submission-grade Initial/Revision Cover Letters and blue-black evidence-rich Word Responses to Reviewers with OOXML generator & auditor"
+  default_prompt: "Use $bopeng-coverletter-and-response to draft, format as clean Times New Roman Word (.docx), and audit an Initial Cover Letter, Revision Cover Letter, or Point-by-Point Response to Reviewers."
