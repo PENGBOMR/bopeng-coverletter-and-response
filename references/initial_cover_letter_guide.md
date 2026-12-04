@@ -1,19 +1,15 @@
-# Initial Submission Cover Letter Operational Manual (`bopeng-coverletter-and-response` V1.0)
+# Initial Submission Cover Letter Operational Manual (`bopeng-coverletter-and-response` V1.1)
 
 > **Mode**: `--mode initial_cover_letter`  
-> **Typography & OOXML Authority**: See [`typography_and_layout_spec.md`](typography_and_layout_spec.md) for every exact twip, half-point, alignment, and package-hygiene rule.  
+> **Typography & OOXML Authority**: See [`typography_and_layout_spec.md`](typography_and_layout_spec.md) (§1, §3–§5.1, §8) for every exact twip, half-point, alignment, and package-hygiene rule.  
 > **Core Mission**: Produce a crisp, evidence-grounded, strictly 1-page initial submission cover letter (`320–430` words) that enables immediate editorial triage without hype, flattery, fabricated claims, or template artifacts.
 
 ---
 
-## 1. Operational Layout Snapshot & Strict 1-Page Fit Protocol
+## 1. Layout Pointer & Strict 1-Page Fit Protocol
 
-### 1.1 Locked Format Summary (Synced with `typography_and_layout_spec.md`)
-
-- **Page Setup**: A4 Portrait (`595.3 × 841.9 pt`, `11906 × 16838 dxa`), Top/Bottom margins `72.0 pt` (`2.54 cm`, `1440 dxa`), Left/Right margins `90.0 pt` (`3.175 cm`, `1800 dxa`), Header/Footer `36.0 pt` (`1.27 cm`, `720 dxa`), both empty. Use `--paper letter` (`12240 × 15840 dxa`) for US-domiciled journals (e.g., AGU, ESA, AAAS) or `--paper letter_compact` (`65.2 pt` / `1304 dxa` T/B) when a ~420-word letter needs extra vertical room on US Letter.
-- **Typography**: `100%` `Times New Roman` (`11.0 pt`, `w:sz="22"`) set on `docDefaults`, `Normal`, and every run. Strict monochrome `#000000`; zero color accents, zero highlights (`w:highlight`), zero paragraph shading (`w:shd`), zero tables, zero embedded images, zero Word comments, zero tracked changes.
-- **Spacing & Geometry**: Zero empty spacer `<w:p/>` paragraphs; body prose uses `1.15×` (`276`) line spacing and `after = 6.0 pt` (`120 dxa`); compact metadata stacks (Recipient Header, Signature) use `1.10×` (`264`) line spacing and `after = 1.0 pt` (`20 dxa`) internally; universal `0.0 pt` indentation (`first/left/hanging = 0`). Justified (`both`) strictly on multi-line prose paragraphs (Parts 3, 4A–4C, 5, and Closing sentence); left-aligned (`left`) on Date, Recipient Header, Salutation, optional Part 4D referee list, Sign-off (`Sincerely,`), and Signature stack.
-- **Inline Emphasis**: *Italics* strictly for *Journal Names*, scientific binomials, and mathematical/statistical symbols (*p*, *R*). **Bold** restricted to the corresponding author's name in the signature stack; manuscript title in Part 3 uses double quotation marks in roman (non-bold) text.
+### 1.1 Format Authority Pointer
+Use A4 Portrait (`72/90 pt` margins; `--paper letter` or `letter_compact` for US journals), `100%` `Times New Roman` `11.0 pt` (`w:sz="22"`), pure `#000000`, `0` tables/media/highlights/shading/blank spacers, and `0.0 pt` indents. Exact per-role twips, alignments, and emphasis roles live exclusively in [`typography_and_layout_spec.md`](typography_and_layout_spec.md) (§3–§5.1). Use *Italics* only for *Journal Names*, scientific binomials, and statistical symbols; use **Bold** only on the corresponding author's signature name (and optional title/referee heading); quote the manuscript title in Part 3 in roman `"..."` text.
 
 ### 1.2 Strict 1-Page Fit & Overflow Compression Ladder
 
@@ -274,17 +270,8 @@ Tel: {+CC-XXX-XXXX-XXXX}                    (optional)
 
 ---
 
-## 6. Pre-Delivery QA Checklist (`audit_correspondence.py --mode initial_cover_letter`)
+## 6. Pre-Delivery QA Gate (`audit_correspondence.py --mode initial_cover_letter`)
 
-Before delivering any initial submission cover letter `.docx`, verify **all 10 gates** pass with `FAIL == 0`:
-
-1. **Strict 1-Page Render Gate**: Convert `.docx` to PDF/PNG and confirm `page_count == 1` with balanced margins and zero orphaned signature spillover.
-2. **Font Purity & Size Gate (`FONT-01`, `FONT-02`, `SIZE-01`)**: `100%` `Times New Roman` across all four XML font slots and every run; uniform `11.0 pt` (`sz="22"`) throughout.
-3. **Color, Highlight & Shading Gate (`COLOR-01`, `HL-01`, `SHD-01`)**: Pure `#000000` ink only; `0` `<w:highlight>` runs (including spaces); `0` `<w:shd>` shading nodes.
-4. **Package & Spacer Hygiene Gate (`XML-01`–`XML-03`, `BLANK-01`, `BLANK-02`)**: Valid ZIP/XML, `0` comments, `0` tracked changes, `0` empty spacer paragraphs, `0` trailing spaces.
-5. **Alignment & Indentation Gate**: `0.0 pt` first/left/hanging indent on all paragraphs; `jc="both"` on Parts 3, 4A–4C, 5, and Closing sentence; `jc="left"` on Date, Header, Salutation, optional Part 4D, Sign-off, and Signature lines.
-6. **Word-Count Budget Gate (`BUDGET-01`)**: Total words within `320–430` target (clean automated pass `250–460`; hard fail `< 180` or `> 550`).
-7. **6-Part Completeness Gate (`STRUCT-01`)**: Verified Date/Header, comma Salutation, Opening Statement (category + quoted title + italicized journal), Scientific Value with `>= 1` unit-bearing quantitative result + Specific Journal Fit, Declarations (originality, exclusivity/preprint accuracy, co-author approval, competing interests), and Closing + Signature with email.
-8. **Anti-AI, Stance & Register Gate (`STANCE-01`–`STANCE-03`, `HYG-01`)**: Zero flattery, zero hype clichés, zero causal overclaiming, zero contractions.
-9. **Placeholder, Code & Path Leak Gate (`HYG-02`–`HYG-04`, `PRIV-01`)**: Zero `[INSERT]`/`TBD`/`_____` blanks, zero internal codes or underscore variables, zero CJK/full-width punctuation leaks, zero em dashes inserting clauses, zero local filesystem paths.
-10. **Factual Parity Gate**: Quoted title, article category, journal name, author names, and every quantitative value/unit match the manuscript source verbatim.
+1. **Automated OOXML, Budget, Structure & Stance Gate**: Run `audit_correspondence.py --mode initial_cover_letter` and verify `STATUS: READY (FAIL=0, WARN=0)` across all rules defined in [`typography_and_layout_spec.md`](typography_and_layout_spec.md) §8 (`XML-01..03`, `FONT-01..02`, `SIZE-01`, `COLOR-01`, `HL-01`, `SHD-01`, `BLANK-01..02`, `PAGE-01..02`, `BUDGET-01`, `STRUCT-01`, `STANCE-01..03`, `HYG-01..04`, `PRIV-01`).
+2. **Strict 1-Page Visual Render Check (Human / PDF Gate)**: Render `.docx` to PDF/PNG via Word or LibreOffice and confirm `page_count == 1` with balanced bottom whitespace and zero orphaned signature spillover.
+3. **Source Factual Parity Check (Human Gate)**: Verify quoted title, article category, journal name, author list, preprint disclosure truth, and every quantitative value/unit match the frozen manuscript title page and Results verbatim.

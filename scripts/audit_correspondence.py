@@ -52,6 +52,11 @@ from typing import Any
 import xml.etree.ElementTree as ET
 import zipfile
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 # ---------------------------------------------------------------------------
 # Constants & XML Namespaces
 # ---------------------------------------------------------------------------
@@ -298,7 +303,9 @@ CAMEL_CODE_RE = re.compile(
 ALLOWED_CAMEL_WORDS = {
     "ArcGIS", "PowerPoint", "GitHub", "GitLab", "LaTeX", "BibTeX",
     "NetCDF", "GeoTIFF", "WorldClim", "BioClim", "TerraClimate", "DayMet",
-    "EarthArXiv", "BioRxiv", "MedRxiv", "SciPy", "NumPy", "PyTorch",
+    "arXiv", "bioRxiv", "medRxiv", "EarthArXiv", "BioRxiv", "MedRxiv",
+    "ChemRxiv", "EcoEvoRxiv", "SocArXiv", "PsyArXiv", "ResearchSquare",
+    "EndNote", "NoteExpress", "SciPy", "NumPy", "PyTorch",
     "TensorFlow", "LightGBM", "CatBoost", "XGBoost", "RandomForest",
     "OpenStreetMap", "EarthEngine", "GoogleEarth", "JavaScript", "TypeScript",
     "PostgreSQL", "MySQL", "SQLite", "FluxNet", "AmeriFlux", "EuroFlux",

@@ -42,6 +42,7 @@ sys.path.insert(0, str(SCRIPTS_DIR))
 
 import audit_correspondence as auditor  # noqa: E402
 import build_correspondence_docx as builder  # noqa: E402
+import map_manuscript_lines as line_mapper  # noqa: E402
 
 W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 W = f"{{{W_NS}}}"
@@ -357,7 +358,7 @@ class TestCorrespondenceSkill(unittest.TestCase):
     def test_01_print_schema_cli(self) -> None:
         for mode in ("initial_cover_letter", "revision_cover_letter", "response_to_reviewers", "all"):
             proc = subprocess.run(
-                [sys.executable, str(SCRIPTS_DIR / "build_correspondence_docx.py"), "--print-schema", mode],
+                [sys.executable, "-B", str(SCRIPTS_DIR / "build_correspondence_docx.py"), "--print-schema", mode],
                 capture_output=True,
                 text=True,
                 check=False,
@@ -432,6 +433,7 @@ class TestCorrespondenceSkill(unittest.TestCase):
         proc_md = subprocess.run(
             [
                 sys.executable,
+                "-B",
                 str(SCRIPTS_DIR / "build_correspondence_docx.py"),
                 "--input",
                 str(rev_md_spec),
@@ -502,6 +504,7 @@ class TestCorrespondenceSkill(unittest.TestCase):
         proc = subprocess.run(
             [
                 sys.executable,
+                "-B",
                 str(SCRIPTS_DIR / "audit_correspondence.py"),
                 "--mode",
                 "response_to_reviewers",
@@ -887,6 +890,426 @@ class TestCorrespondenceSkill(unittest.TestCase):
             hcodes = {f["code"] for f in rep_hyg["findings"]}
             for expected in ("em_dash_in_prose", "point_to_point_typo", "tel_missing_space", "stacked_hedges"):
                 self.assertIn(expected, hcodes)
+
+    # 8. Continuous line-number mapping, strict verbatim matching, ellipsis, SI guard, and JSON backfill
+    def test_08_line_mapper_and_backfill(self) -> None:
+        tsv_lines = [
+            "line_no\tpage_no\tpara_id\tkind\ttext",
+            "10\t1\t3\tbody\tAcross all 42 monitored catchments, mean spring nitrate export was 12.1 ± 1.9 kg N ha-1,",
+            "11\t1\t3\tbody\taccounting for 61% of annual nitrogen loss (Table 2). Cropland-dominated basins exported",
+            "12\t1\t3\tbody\t2.4 times more nitrate during snowmelt than forested reference basins.",
+            "13\t1\t4\tbody\tModel transferability to unsampled basins was evaluated using five-fold spatial block cross-",
+            "14\t1\t4\tbody\tvalidation grouped by 50 km hydro-",
+            "15\t1\t4\tbody\tlogical clusters alongside random ten-fold validation. Random cross-validation achieved",
+            "16\t1\t4\tbody\tR2 = 0.71 (RMSE = 1.9 kg N ha-1), whereas spatial block cross-validation achieved R2 = 0.54.",
+            "17\t1\t5\tbody\tClimate predictors were averaged over 2005–2020 to match the stream-chemistry record.",
+            "18\t1\t6\tbody\tSoil drainage class was held static across the 16-year monitoring window.",
+            "19\t1\t7\tbody\tDuplicate sentence for ambiguity testing appears verbatim here.",
+            "20\t1\t8\tbody\tDuplicate sentence for ambiguity testing appears verbatim here.",
+            "0\t1\t9\ttable\tTable cell only text: 0–30 cm mean carbon input 178 g C m-2 yr-1.",
+            "0\t1\t10\tsuppressed\tSuppressed line heading outside numbered manuscript flow.",
+        ]
+        tsv_path = self.tmp_dir / "manuscript_lines.tsv"
+        tsv_path.write_text("\n".join(tsv_lines) + "\n", encoding="utf-8")
+
+        records, map_warns = line_mapper.load_line_map(tsv_path)
+        self.assertEqual(map_warns, [])
+        corpus = line_mapper.LineCorpus(records)
+
+        # 8a. Clean backfill + inline prose/table sync + blocks quote + SI skip + round-trip DOCX READY
+        draft_resp = {
+            "mode": "response_to_reviewers",
+            "paper": "a4",
+            "title": "Point-by-Point Response to Reviewer #1",
+            "manuscript_id": "JCBG-D-26-00412",
+            "manuscript_title": "Snowmelt partitioning accounts for interannual nitrate export across temperate agricultural catchments",
+            "journal": "Journal of Catchment Biogeochemistry",
+            "revision_round": "Major Revision (Round 1)",
+            "summary_of_major_changes": {
+                "heading": "Summary of major changes",
+                "caption": "Table R1. Overview of verified revisions.",
+                "headers": ["Change", "Location"],
+                "rows": [
+                    ["Spring flux total", "Results Section 3.1, Lines 910–912"],
+                    ["Spatial block CV", "Methods Section 2.4, Lines 913–916"],
+                ],
+            },
+            "sections": [
+                {
+                    "heading": "Response to Reviewer #1",
+                    "comments": [
+                        {
+                            "id": "Comment 1",
+                            "comment": "Please verify spring nitrate export and spatial block cross-validation lines.",
+                            "response": [
+                                "We verified the spring nitrate total in Results Section 3.1 (Lines 910–912) and "
+                                "added 50 km spatial block cross-validation in Methods Section 2.4 (Lines 913–916). "
+                                "All numerical metrics across the 42 monitored catchments remain aligned with Table 2."
+                            ],
+                            "quotes": [
+                                {
+                                    "location": "Revised manuscript, Section 3.1, Lines 910–912",
+                                    "text": (
+                                        "Across all 42 monitored catchments, mean spring nitrate export was "
+                                        "12.1 ± 1.9 kg N ha^{-1}, accounting for 61% of annual nitrogen loss (Table 2). "
+                                        "Cropland-dominated basins exported 2.4 times more nitrate during snowmelt than "
+                                        "forested reference basins."
+                                    ),
+                                },
+                                {
+                                    "location": "Revised manuscript, Section 2.4, Lines 913–916",
+                                    "text": (
+                                        "Model transferability to unsampled basins was evaluated using five-fold "
+                                        "spatial block cross-validation grouped by 50 km hydrological clusters "
+                                        "[...] whereas spatial block cross-validation achieved R² = 0.54."
+                                    ),
+                                },
+                                {
+                                    "location": "Supplementary Information, Section S2.1:",
+                                    "text": "Additional watershed calibration diagnostics are provided in Table S3.",
+                                },
+                            ],
+                            "blocks": [
+                                {
+                                    "type": "quote",
+                                    "label": "Revised manuscript, Section 2.2, [VERIFY: exact line number]",
+                                    "text": "Climate predictors were averaged over 2005–2020 to match the stream-chemistry record.",
+                                }
+                            ],
+                            "closing": "All line locations and verbatim quotations match the final clean manuscript.",
+                        }
+                    ],
+                }
+            ],
+        }
+        draft_json = self.tmp_dir / "resp_draft.json"
+        draft_json.write_text(json.dumps(draft_resp, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        # Refusal to overwrite input JSON in place
+        proc_overwrite = subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                str(SCRIPTS_DIR / "map_manuscript_lines.py"),
+                "--response-json",
+                str(draft_json),
+                "--line-map",
+                str(tsv_path),
+                "--out-json",
+                str(draft_json),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertNotEqual(proc_overwrite.returncode, 0)
+
+        # --check-only fails on stale/placeholder locations
+        proc_stale = subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                str(SCRIPTS_DIR / "map_manuscript_lines.py"),
+                "--response-json",
+                str(draft_json),
+                "--line-map",
+                str(tsv_path),
+                "--check-only",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc_stale.returncode, 1)
+        self.assertIn("STALE_LOCATION", proc_stale.stdout)
+
+        # Write verified backfilled JSON
+        verified_json = self.tmp_dir / "resp_verified.json"
+        proc_write = subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                str(SCRIPTS_DIR / "map_manuscript_lines.py"),
+                "--response-json",
+                str(draft_json),
+                "--line-map",
+                str(tsv_path),
+                "--out-json",
+                str(verified_json),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc_write.returncode, 0, msg=proc_write.stdout + proc_write.stderr)
+        backfilled = json.loads(verified_json.read_text(encoding="utf-8"))
+        c1 = backfilled["sections"][0]["comments"][0]
+        self.assertEqual(c1["quotes"][0]["location"], "Revised manuscript, Section 3.1, Lines 10–12")
+        self.assertEqual(c1["quotes"][1]["location"], "Revised manuscript, Section 2.4, Lines 13–16")
+        self.assertEqual(c1["quotes"][2]["location"], "Supplementary Information, Section S2.1:")
+        self.assertEqual(c1["blocks"][0]["label"], "Revised manuscript, Section 2.2, Line 17")
+        self.assertIn("Lines 10–12", c1["response"][0])
+        self.assertIn("Lines 13–16", c1["response"][0])
+        self.assertEqual(backfilled["summary_of_major_changes"]["rows"][0][1], "Results Section 3.1, Lines 10–12")
+        self.assertEqual(backfilled["summary_of_major_changes"]["rows"][1][1], "Methods Section 2.4, Lines 13–16")
+
+        # --check-only passes (exit 0) on backfilled JSON
+        proc_ok = subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                str(SCRIPTS_DIR / "map_manuscript_lines.py"),
+                "--response-json",
+                str(verified_json),
+                "--line-map",
+                str(tsv_path),
+                "--check-only",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc_ok.returncode, 0, msg=proc_ok.stdout + proc_ok.stderr)
+
+        # Full round-trip: build DOCX and audit READY (FAIL=0, WARN=0)
+        out_docx = self.tmp_dir / "resp_backfilled.docx"
+        builder.build_docx_from_spec(backfilled, out_docx)
+        rep = auditor.audit_file(out_docx, "response_to_reviewers", isolated_reviewer=True, reviewer_num=1)
+        self.assertEqual(rep["status"], "READY", msg=rep["findings"])
+
+        # 8b. Strict defect detection: NOT_FOUND (first-diff), unbracketed ..., short ellipsis, >2 para ellipsis, AMBIGUOUS, NOT_LINE_NUMBERED, SI_LINE_NUMBER_FORBIDDEN
+        m_diff = corpus.match_quote("Climate predictors were averaged over 2005–2021 to match the stream-chemistry record.")
+        self.assertEqual(m_diff["status"], "NOT_FOUND")
+        self.assertIn("First mismatch at char", m_diff["detail"])
+
+        m_raw_dots = corpus.match_quote(
+            "Model transferability to unsampled basins was evaluated ... whereas spatial block cross-validation achieved R² = 0.54."
+        )
+        self.assertEqual(m_raw_dots["status"], "NOT_FOUND")
+
+        m_short_ell = corpus.match_quote("Climate predictors [...] stream-chemistry record.")
+        self.assertEqual(m_short_ell["status"], "INVALID_ELLIPSIS")
+
+        m_wide_ell = corpus.match_quote(
+            "Across all 42 monitored catchments, mean spring nitrate export [...] Soil drainage class was held static across the 16-year monitoring window."
+        )
+        self.assertEqual(m_wide_ell["status"], "INVALID_ELLIPSIS")
+
+        m_amb = corpus.match_quote("Duplicate sentence for ambiguity testing appears verbatim here.")
+        self.assertEqual(m_amb["status"], "AMBIGUOUS")
+
+        m_tbl = corpus.match_quote("Table cell only text: 0–30 cm mean carbon input 178 g C m^{-2} yr^{-1}.")
+        self.assertEqual(m_tbl["status"], "NOT_LINE_NUMBERED")
+
+        si_bad_payload = {
+            "sections": [
+                {
+                    "heading": "Response to Reviewer #1",
+                    "comments": [
+                        {
+                            "id": "Comment 2",
+                            "quotes": [
+                                {
+                                    "location": "Supplementary Information, Section S2.1, Lines 10–12",
+                                    "text": "Any supplementary wording.",
+                                }
+                            ],
+                        }
+                    ],
+                }
+            ]
+        }
+        _, si_rep = line_mapper.process_response_payload(si_bad_payload, corpus, write_updates=False)
+        self.assertEqual(si_rep["status"], "FAIL")
+        self.assertEqual(si_rep["quotes"][0]["status"], "SI_LINE_NUMBER_FORBIDDEN")
+
+        # 8c. Plain numbered-line text fallback
+        plain_map = self.tmp_dir / "plain_lines.txt"
+        plain_map.write_text(
+            "1: First line of the clean revised manuscript.\n"
+            "2: Second line reporting 318 ± 46 g C m⁻² yr⁻¹ across 42 sites.\n",
+            encoding="utf-8",
+        )
+        p_recs, p_warns = line_mapper.load_line_map(plain_map)
+        self.assertEqual(p_warns, [])
+        p_corpus = line_mapper.LineCorpus(p_recs)
+        p_hit = p_corpus.match_quote("Second line reporting 318 ± 46 g C m^{-2} yr^{-1} across 42 sites.")
+        self.assertEqual(p_hit["status"], "EXACT")
+        self.assertEqual((p_hit["start_line"], p_hit["end_line"]), (2, 2))
+
+    # 9. Verify real preprint servers and reference managers do not trigger camelCase false positives
+    def test_09_camel_preprint_whitelist(self) -> None:
+        spec = sample_initial_cl_spec()
+        spec["declarations"] = (
+            "This manuscript has not been published in a peer-reviewed journal and is not under "
+            "consideration elsewhere. Earlier versions or bibliographic metadata checks referenced "
+            "arXiv, bioRxiv, medRxiv, EarthArXiv, ChemRxiv, EcoEvoRxiv, SocArXiv, PsyArXiv, "
+            "ResearchSquare, EndNote, and NoteExpress cleanly. All authors have reviewed and approved "
+            "the final version and agree to its submission, and the authors declare no competing interests."
+        )
+        out_docx = self.tmp_dir / "whitelist_init.docx"
+        builder.build_docx_from_spec(spec, out_docx)
+        rep = auditor.audit_file(out_docx, mode="initial_cover_letter")
+        self.assertEqual(rep["status"], "READY", msg=f"Preprint/ref-manager whitelist failed: {rep['findings']}")
+
+    # 10. Regression suite covering hard bugs & edge cases caught during peer code review
+    def test_10_claude_review_regressions(self) -> None:
+        tsv_lines = [
+            "line_no\tpage_no\tpara_id\tkind\ttext",
+            # Word Chr(30) non-breaking hyphen + uppercase compound Penman-\nMonteith + en-dash break 1.9–\n2.4
+            "1\t1\t1\tbody\tPotential evapotranspiration was computed via the CO\x1efree Penman-",
+            "2\t1\t1\tbody\tMonteith formulation across elevation gradients ranging from 1.9–",
+            "3\t1\t1\tbody\t2.4 km above sea level in alpine basins.",
+            # Intervening blank & table row between body para 1 and body para 4 (should still count as 2 adjacent body paras!)
+            "4\t1\t2\tmedia_or_blank\t",
+            "0\t1\t3\ttable\tElevation band | Mean ET | SE",
+            # Body para 4: unbroken opening, then wrapped cross-\nvalidation + soft-broken hydro-\nlogical in segment 2
+            "5\t1\t4\tbody\tAnnual carbon export varied strongly across managed basins with dense tile drainage.",
+            "6\t1\t4\tbody\tModel transferability was tested via five-fold spatial block cross-",
+            "7\t1\t4\tbody\tvalidation across 50 km hydro-",
+            "8\t1\t4\tbody\tlogical clusters with stable seasonal residuals.",
+            # Ambiguous duplicate: copy 1 unbroken, copy 2 wrapped across cross-\nvalidation
+            "9\t1\t5\tbody\tRepeated spatial cross-validation check confirmed stable accuracy.",
+            "10\t1\t6\tbody\tRepeated spatial cross-",
+            "11\t1\t6\tbody\tvalidation check confirmed stable accuracy.",
+        ]
+        tsv_path = self.tmp_dir / "reg_lines.tsv"
+        tsv_path.write_text("\n".join(tsv_lines) + "\n", encoding="utf-8")
+        records, warns = line_mapper.load_line_map(tsv_path)
+        self.assertEqual(warns, [])
+        corpus = line_mapper.LineCorpus(records)
+
+        # 10a. Chr(30), Penman-\nMonteith, and 1.9–\n2.4 all match EXACT across Lines 1–3
+        m1 = corpus.match_quote(
+            "Potential evapotranspiration was computed via the CO-free Penman-Monteith "
+            "formulation across elevation gradients ranging from 1.9–2.4 km above sea level in alpine basins."
+        )
+        self.assertEqual(m1["status"], "EXACT", msg=m1)
+        self.assertEqual((m1["start_line"], m1["end_line"]), (1, 3))
+
+        # 10b. Ellipsis where seg 1 is unbroken and seg 2 crosses BOTH cross-\nvalidation AND hydro-\nlogical
+        m2 = corpus.match_quote(
+            "Annual carbon export varied strongly across managed basins with dense tile drainage. "
+            "[...] Model transferability was tested via five-fold spatial block cross-validation "
+            "across 50 km hydrological clusters with stable seasonal residuals."
+        )
+        self.assertEqual(m2["status"], "ELLIPSIS_OK", msg=m2)
+        self.assertEqual((m2["start_line"], m2["end_line"]), (5, 8))
+
+        # 10c. Intervening blank & table row do NOT falsely fail 2-adjacent-body-paragraph ellipsis
+        m3 = corpus.match_quote(
+            "Potential evapotranspiration was computed via the CO-free Penman-Monteith formulation "
+            "[...] Annual carbon export varied strongly across managed basins with dense tile drainage."
+        )
+        self.assertEqual(m3["status"], "ELLIPSIS_OK", msg=m3)
+        self.assertEqual((m3["start_line"], m3["end_line"]), (1, 5))
+
+        # 10d. Duplicate where copy 1 is unbroken and copy 2 crosses hyphenated line break -> AMBIGUOUS
+        m4 = corpus.match_quote("Repeated spatial cross-validation check confirmed stable accuracy.")
+        self.assertEqual(m4["status"], "AMBIGUOUS", msg=m4)
+        self.assertEqual(len(m4["matches"]), 2)
+
+        # 10e. --check-only catches out-of-range inline ref & ASCII hyphen inline ref; lowercase 'lines' syncs; 'Lines 1 and 3' preserved
+        payload_bad_inline = {
+            "summary_of_major_changes": {
+                "rows": [["ET method", "Section 2.1, Lines 1-3 and Lines 999–1005"]]
+            },
+            "sections": [
+                {
+                    "heading": "Response to Reviewer #1",
+                    "comments": [
+                        {
+                            "id": "Comment 1",
+                            "response": ["See lines 1–3 and compare Lines 1 and 3 for details."],
+                            "quotes": [
+                                {
+                                    "location": "Revised manuscript, Section 2.1, Lines 1–3",
+                                    "text": (
+                                        "Potential evapotranspiration was computed via the CO-free Penman-Monteith "
+                                        "formulation across elevation gradients ranging from 1.9–2.4 km above sea level in alpine basins."
+                                    ),
+                                }
+                            ],
+                        }
+                    ],
+                }
+            ],
+        }
+        _, rep_bad = line_mapper.process_response_payload(payload_bad_inline, corpus, write_updates=False)
+        self.assertEqual(rep_bad["status"], "FAIL")
+        inf_codes = {x["code"] for x in rep_bad["inline_failures"]}
+        self.assertIn("ASCII_HYPHEN_INLINE_REF", inf_codes)
+        self.assertIn("OUT_OF_RANGE_INLINE_REF", inf_codes)
+
+        # Lowercase 'lines 50–52' syncs to 'Lines 1–3', while 'Lines 1 and 3' stays untouched
+        payload_sync = {
+            "sections": [
+                {
+                    "heading": "Response to Reviewer #1",
+                    "comments": [
+                        {
+                            "id": "Comment 1",
+                            "response": ["Updated at lines 50–52; compare Lines 1 and 3 directly."],
+                            "quotes": [
+                                {
+                                    "location": "Revised manuscript, Section 2.1, Lines 50–52",
+                                    "text": (
+                                        "Potential evapotranspiration was computed via the CO-free Penman-Monteith "
+                                        "formulation across elevation gradients ranging from 1.9–2.4 km above sea level in alpine basins."
+                                    ),
+                                }
+                            ],
+                        }
+                    ],
+                }
+            ],
+        }
+        updated_sync, rep_sync = line_mapper.process_response_payload(payload_sync, corpus, write_updates=True)
+        self.assertEqual(rep_sync["status"], "READY", msg=rep_sync)
+        self.assertEqual(
+            updated_sync["sections"][0]["comments"][0]["response"][0],
+            "Updated at Lines 1–3; compare Lines 1 and 3 directly.",
+        )
+
+        # 10f. Overwrite guards: --report-json == --response-json refused; existing --out-json refused without --force
+        in_json = self.tmp_dir / "in_guard.json"
+        in_json.write_text(json.dumps(payload_sync, ensure_ascii=False), encoding="utf-8")
+        out_existing = self.tmp_dir / "existing_out.json"
+        out_existing.write_text("{}", encoding="utf-8")
+
+        proc_rep_guard = subprocess.run(
+            [
+                sys.executable, "-B", str(SCRIPTS_DIR / "map_manuscript_lines.py"),
+                "--response-json", str(in_json),
+                "--line-map", str(tsv_path),
+                "--report-json", str(in_json),
+            ],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertNotEqual(proc_rep_guard.returncode, 0)
+
+        proc_exist_guard = subprocess.run(
+            [
+                sys.executable, "-B", str(SCRIPTS_DIR / "map_manuscript_lines.py"),
+                "--response-json", str(in_json),
+                "--line-map", str(tsv_path),
+                "--out-json", str(out_existing),
+            ],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertNotEqual(proc_exist_guard.returncode, 0)
+
+        proc_force_ok = subprocess.run(
+            [
+                sys.executable, "-B", str(SCRIPTS_DIR / "map_manuscript_lines.py"),
+                "--response-json", str(in_json),
+                "--line-map", str(tsv_path),
+                "--out-json", str(out_existing),
+                "--force",
+            ],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(proc_force_ok.returncode, 0, msg=proc_force_ok.stdout + proc_force_ok.stderr)
 
 
 if __name__ == "__main__":

@@ -1,25 +1,15 @@
-# Revision Cover Letter Operational Manual (`bopeng-coverletter-and-response` V1.0)
+# Revision Cover Letter Operational Manual (`bopeng-coverletter-and-response` V1.1)
 
 > **Mode**: `--mode revision_cover_letter` (auditor tier option: `--revision-tier auto | concise | major | resubmission`)  
-> **Typography & OOXML Authority**: See [`typography_and_layout_spec.md`](typography_and_layout_spec.md) for every exact twip, half-point, spacing, alignment, and package-hygiene specification.  
+> **Typography & OOXML Authority**: See [`typography_and_layout_spec.md`](typography_and_layout_spec.md) (§1, §3–§5.2, §8) for every exact twip, half-point, spacing, alignment, and package-hygiene specification.  
 > **Stance Harmonization**: Calibrated to `calibrated-scientific-defense` (Bidirectional Two-Cliff Balance, 4-Tier Triage, Anti-Accretion Discipline, and Mutual Reviewer Blindness).
 
 ---
 
-## 1. Operational Layout Snapshot & Vertical Page Discipline
+## 1. Layout Pointer & Vertical Page Discipline
 
-### 1.1 Locked Format Summary (Synced with `typography_and_layout_spec.md`)
-
-- **Page Setup**: A4 Portrait (`595.3 × 841.9 pt`, `11906 × 16838 dxa`), Top/Bottom margins `72.0 pt` (`2.54 cm`, `1440 dxa`), Left/Right margins `90.0 pt` (`3.175 cm`, `1800 dxa`), Header/Footer `36.0 pt` (`1.27 cm`, `720 dxa`), both empty on 1-page letters (`--paper letter` available if required by a US journal).
-- **Typography**: `100%` `Times New Roman`, **`12.0 pt` (`w:sz="24"`)** uniform across every paragraph and `docDefaults` / `Normal`. Pure monochrome `#000000` throughout (emails in plain black non-underlined text). **Bold** on Manuscript ID/Title banner, numbered item topical anchors, and corresponding author name; *Italic* on every occurrence of *Journal Names* and scientific binomials.
-- **Eliminated Legacy Artifacts**: Zero `#EFEFEF` web-portal paragraph shading (`SHD-01`), zero highlights (`HL-01`), zero empty spacer paragraphs (`BLANK-01`/`BLANK-02`), zero legacy `21.0 pt` first-line indents (`first = 0.0 pt` everywhere), zero tables, zero embedded images, zero comments, zero tracked changes.
-- **Spacing, Alignment & Hanging Indents**:
-  - `manuscript_banner` (`after = 3.0 pt`, `60 dxa`, `keepNext=true`) and `manuscript_title_banner` (`after = 9.0 pt`, `180 dxa`, `keepNext=true`): `left`-aligned, Bold.
-  - `date_line` (standard in Tier 3; omitted by default in Tier 1 & Tier 2) and `salutation`: `left`-aligned, `after = 7.0 pt` (`140 dxa`).
-  - `body_paragraph` and `file_manifest_paragraph`: justified (`both`), `1.15×` (`276`) line spacing, `after = 7.0 pt` (`140 dxa`), `0.0 pt` indent.
-  - `change_list_item` (Tier 2 & Tier 3): justified (`both`), `after = 5.0 pt` (`100 dxa`), `left = 18.0 pt` (`360 dxa`), `hanging = 18.0 pt` (`360 dxa`), explicit typed numbering (`1. `, `2. `, `3. `) with **Bold** topical lead-in (avoid fragile `<w:numPr>` auto-lists).
-  - `closing_line` (`Yours sincerely,`): `left`-aligned, `before = 5.0 pt` (`100 dxa`), `after = 5.0 pt` (`100 dxa`), `keepNext=true`.
-  - `signature_name` (**Bold**) & `signature_line` (Regular): `left`-aligned, `1.10×` (`264`) line spacing, `after = 1.0 pt` (`20 dxa`), `keepNext=true` on all lines except the final line.
+### 1.1 Format Authority Pointer
+Use A4 Portrait (`72/90 pt` margins; `--paper letter` only if required), `100%` `Times New Roman` `12.0 pt` (`w:sz="24"`), pure `#000000`, `0` tables/media/highlights/shading/blank spacers, `0.0 pt` first-line indents, and explicit typed `1. `, `2. `, `3. ` numbering (`18.0 pt` hanging indent) on Tier 2/3 items. All exact per-role twips, alignments, and `keepNext` locks live exclusively in [`typography_and_layout_spec.md`](typography_and_layout_spec.md) (§3–§5.2).
 
 ### 1.2 One-Page Vertical Budget & Overflow Rule
 
@@ -314,23 +304,11 @@ Map every Tier 2/3 substantive summary item cleanly from `calibrated-scientific-
 
 ---
 
-## 6. Pre-Delivery Dual-Gate QA Checklist
+## 6. Pre-Delivery Dual-Gate QA Check
 
-Every generated Revision Cover Letter (`.md` draft and final `.docx`) MUST pass **both** automated gates plus visual render verification with `FAIL == 0`:
-
-### Gate 1: Automated OOXML, Structure & Hygiene Audit (`audit_correspondence.py --mode revision_cover_letter`)
-1. **Page Geometry (`PAGE-01`, `PAGE-02`)**: Portrait A4 (`11906 × 16838 dxa`), margins `72 / 72 / 90 / 90 pt` (`1440 / 1800 dxa`).
-2. **Font & Monochrome Purity (`FONT-01`, `FONT-02`, `SIZE-01`, `COLOR-01`)**: `100%` `Times New Roman`, `100%` `12.0 pt` (`sz="24"`), `#000000` only; *Journal Name* italicized on every occurrence.
-3. **Zero Legacy Artifacts (`XML-01`–`XML-03`, `HL-01`, `SHD-01`, `BLANK-01`, `BLANK-02`)**: Valid XML, `0` `#EFEFEF` shading nodes, `0` highlights, `0` comments, `0` tracked changes, `0` empty spacer paragraphs, `0` trailing spaces, `0` paragraphs with `first_line_pt > 0`.
-4. **Alignment & Hanging Indents**: `jc="left"` on banner, date, salutation, closing, and signature lines; `jc="both"` on body prose, numbered items (`left=18 pt / hang=18 pt`), and file manifest.
-5. **Mandatory Structure & Package Parity (`STRUCT-01`)**: Verified Manuscript ID, salutation, revision confirmation, sign-off + email, exact 1-to-1 match between listed deliverables and actual uploaded files, and zero phantom `(attached below)` pointers.
-6. **Word & Render Budget (`BUDGET-01`)**:
-   - Tier 1: `150–220` words (`120–250` clean pass) AND rendered PDF `page_count == 1`.
-   - Tier 2: `260–380` words (`220–450` clean pass) AND rendered PDF `page_count == 1` (`<= 2` only if justified with `>= 4` body lines above an intact signature block).
-   - Tier 3: `280–450` words (`<= 2` rendered pages, intact signature block).
-7. **Micro-Typography & Leakage (`HYG-01`–`HYG-04`, `PRIV-01`)**: Zero contractions, zero `point-to-point`, zero `Tel:` missing space, zero internal codes or underscore strings, zero `[VERIFY:]` placeholders, zero em dashes, zero CJK/full-width characters, zero local paths.
-
-### Optional Companion Check: Sibling Stance Auditor (`calibrated-scientific-defense/scripts/defense_stance_audit.py`)
-- When sibling skill `calibrated-scientific-defense` is installed, you may optionally run its companion stance check alongside Gate 1 (`audit_correspondence.py` already enforces apology, flattery, pushback, code-hygiene, and blindness checks standalone):
-  - **Mode A (`joint_editor_and_reviewers`)**: `python <calibrated-scientific-defense>/scripts/defense_stance_audit.py --mode response <file.docx>` -> verify zero cross-reviewer leaks.
-  - **Mode B (`editor_only`)**: `python <calibrated-scientific-defense>/scripts/defense_stance_audit.py --mode response <file.docx> --allow-cross-reviewer`.
+1. **Automated OOXML, Budget, Structure & Hygiene Gate**: Run `audit_correspondence.py --mode revision_cover_letter` (with `--revision-tier auto | concise | major | resubmission`) and verify `STATUS: READY (FAIL=0, WARN=0)` across all rules in [`typography_and_layout_spec.md`](typography_and_layout_spec.md) §8.
+2. **Visual Page-Fit Gate (Human / PDF Check)**: Render `.docx` to PDF and verify `page_count == 1` for Tier 1 (`150–220w`) and Tier 2 (`260–380w`), or `<= 2` pages with `>= 4` body lines above an intact signature block for Tier 3 (`280–450w`).
+3. **1-to-1 Uploaded-File Parity Gate (Human Check)**: Confirm every deliverable named in the letter exists in the actual upload folder, zero phantom `(attached below)` pointers remain, and no unverified language-editing claim was inserted.
+4. **Optional Companion Stance Check (`calibrated-scientific-defense`)**:
+   - **Mode A (`joint_editor_and_reviewers`)**: `python <calibrated-scientific-defense>/scripts/defense_stance_audit.py --mode response <file.docx>` (cross-reviewer guard ON).
+   - **Mode B (`editor_only`)**: `python <calibrated-scientific-defense>/scripts/defense_stance_audit.py --mode response <file.docx> --allow-cross-reviewer`.

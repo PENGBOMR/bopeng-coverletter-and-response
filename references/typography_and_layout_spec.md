@@ -1,7 +1,7 @@
-# Typography, Page Setup, Color, Table & OOXML Layout Specification (`bopeng-coverletter-and-response` V1.0)
+# Typography, Page Setup, Color, Table & OOXML Layout Specification (`bopeng-coverletter-and-response` V1.1)
 
 > **Authority**: Single Source of Truth for all WordprocessingML (`.docx`) formatting, typography, page geometry, color coding, spacing, indentation, alignment, three-line tables, inline image embedding, headers/footers, and package hygiene across all three document modes (`initial_cover_letter`, `revision_cover_letter`, and `response_to_reviewers`).  
-> **Downstream Consumers**: `SKILL.md`, `references/initial_cover_letter_guide.md`, `references/revision_cover_letter_guide.md`, `references/response_to_reviewers_guide.md`, `scripts/build_correspondence_docx.py`, `scripts/audit_correspondence.py`, and `tests/test_correspondence_skill.py`.
+> **Downstream Consumers**: `SKILL.md`, `references/initial_cover_letter_guide.md`, `references/revision_cover_letter_guide.md`, `references/response_to_reviewers_guide.md`, `scripts/build_correspondence_docx.py`, `scripts/audit_correspondence.py`, `scripts/map_manuscript_lines.py`, and `tests/test_correspondence_skill.py`.
 
 ---
 
@@ -215,25 +215,7 @@ Responses may embed approved revised manuscript figures or diagnostic plots dire
 
 ---
 
-## 8. Legacy Defect Classes Eliminated by the V1.0 Standard
-
-Direct OOXML diagnostics on typical real-world correspondence files routinely surface recurring formatting artifacts introduced by manual copy-pasting across Word, WPS, and journal portals. V1.0 locks clean habits and eliminates each legacy defect class systematically:
-
-| Layout / OOXML Dimension | Recurring Legacy Defect Pattern | V1.0 Reconciled Standard & Engineering Rationale |
-|---|---|---|
-| **Paper Size & Margins** | Mixed US Letter and A4 across letters and responses; uneven margins across drafts. | **Lock A4 Portrait, `72/72/90/90 pt` (`1440/1800 dxa`)** across all 3 modes for unified international geometry; keep `--paper letter` & `--paper letter_compact` for US journals. |
-| **Header / Footer** | Inconsistent header/footer distances left from older templates. | **Standardize `36.0 / 36.0 pt` (`720 dxa`), empty by default**; permit subtle footer page numbers only on multi-page Responses or rare 2-page Tier 3 letters. |
-| **Font Purity** | Stray CJK/fallback fonts (`SimSun`, `Microsoft YaHei`, `MS Mincho`, `Calibri`) inherited from `docDefaults` or pasted runs. | **Lock `Times New Roman` across all 4 slots** (`ascii`, `hAnsi`, `cs`, `eastAsia`) in `docDefaults`, `Normal`, and every run (`FONT-01` / `FONT-02` = `FAIL`). |
-| **Font Size Ladder** | Stray paste-size drift (`7.5 pt` collapsed text or `13.5 pt` pasted fragments) alongside inconsistent body/quote sizes. | **Mode-calibrated ladders:** `11.0 pt` (Initial CL), `12.0 pt` (Revision CL), **`12.0 / 10.5 / 9.0 pt`** (Response). Eliminates illegible collapse and paste-size drift (`SIZE-01`). |
-| **Ink Palette & `Response:` Color** | Residual yellow template highlights, `#EFEFEF` web-portal paragraph shading, mixed blue hues (`#002FFE` + `#0000FF`), or black `Response:` labels blending into comments. | **Cover letters pure `#000000`. Responses `#000000` + one locked Primary Blue (`#002FFE` default, `#0070C0` classic).** Style `Response: ` inline in **Primary Blue Bold** for clear visual separation; ban `#0000FF`, all highlights (`HL-01`), and all shading (`SHD-01`). |
-| **Vertical Spacing & Blank Enters** | Zero paragraph spacing paired with stacks of manual empty Enter paragraphs (`2x–4x` blank chains). | **Zero blank spacer paragraphs (`0`).** Enforce explicit `w:before` / `w:after` twips and `1.15×` (`276`) body line spacing; use `<w:pageBreakBefore/>` on new reviewer sections (`BLANK-01`/`BLANK-02`). |
-| **Alignment & Indentation** | Mixed first-line indents on salutations/signatures, accidental left-aligned body paragraphs, or inconsistent quote indents. | **Universal `0.0 pt` first-line indent** for prose; `jc="both"` on multi-line prose/comments/quotes; `jc="left"` on dates, headers, salutations, headings, captions, signatures; clean block indent `18 / 9 pt` on verbatim quotes and `18 pt` hanging indent on numbered revision items. |
-| **Tables** | Full box grids, mismatched border weights (`0.5 pt` / `1.5 pt`), or gray shaded headers pasted from spreadsheets. | **Unified three-line standard (`TBL-01`–`TBL-04`):** `1.0 pt` (`sz="8"`) outer top/bottom, `0.75 pt` (`sz="6"`) header divider, zero vertical or body horizontal borders, pure white fill, `9.0 pt` TNR, `<w:tblHeader/>`, `<w:cantSplit/>`. |
-| **Media, Comments & Revisions** | Legacy VML `w:pict` drawings, leftover template Word comments, or unresolved tracked changes. | **Clean DrawingML `<w:drawing><wp:inline>` only** (`IMG-01`); zero legacy VML, zero comments (`XML-03`), zero tracked changes (`XML-02`), zero unresolved template blanks (`HYG-03`). |
-
----
-
-## 9. Deterministic OOXML Audit Rules Summary (`audit_correspondence.py`)
+## 8. Deterministic OOXML Audit Rules Summary (`audit_correspondence.py`)
 
 `audit_correspondence.py` verifies every generated or manually edited correspondence file against these machine-checkable gates:
 

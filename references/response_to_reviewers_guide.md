@@ -1,6 +1,6 @@
 # Operational Handbook: Point-by-Point Response to Reviewers
 
-This reference manual defines the complete operational standard for planning, triaging, drafting, formatting, and auditing Point-by-Point Responses to Reviewers in `bopeng-coverletter-and-response` (V1.0). Every typography, layout, color, table, image, and audit parameter in this handbook is locked to `./typography_and_layout_spec.md`, `scripts/build_correspondence_docx.py`, and `scripts/audit_correspondence.py`.
+This reference manual defines the complete operational standard for planning, triaging, drafting, verifying, and auditing Point-by-Point Responses to Reviewers in `bopeng-coverletter-and-response` (V1.1). Every typography, layout, color, table, image, and automated audit parameter is governed by [`typography_and_layout_spec.md`](typography_and_layout_spec.md).
 
 Core objective: produce a clean, reviewer-centered Word document that lets every referee verify each revision immediately without hunting across files, while maintaining steady scientific posture (neither apologetic concession nor unsupported pushback) and preventing manuscript bloat.
 
@@ -83,6 +83,8 @@ Every comment receives both a **Triage Tier (1–4)** and an **Evidence-Depth Le
 | **Level C (Minor / Editorial)** | Narrow editorial edit, unit or symbol fix, typography, citation formatting, figure-label tweak, or text relocation | **2–4 crisp direct sentences** | **1 short complete-sentence quote** when prose changed (or exact global scope trace when only mechanical formatting changed) | None (unless the comment specifically asks to inspect a revised visual) | **3-Step Crisp Sequence** |
 | **Tier 3 Pushback Overlay** | Misreading, out-of-scope demand, or retained method backed by empirical comparison | **3–7 calm sentences** | **0–1 short quote** (existing anchor or 1-sentence clarity addition) | Optional compact three-line benchmark table comparing the retained and suggested methods | **Calm Verdict -> Evidence / Scope / Precedent -> Anchor / Clarity -> Bounded Close** |
 
+> **Exhaustive Strict-Archive Floor (Optional Author Override)**: Whenever the author explicitly requests the strict exhaustive archive floor from `bopeng-manuscript-formatting-and-rules` (`evidence-rich-response-to-reviewers`), enforce all three higher minimums: **Level A** `8–15` sentences + `>= 5` complete quote blocks; **Level B** `6–10` sentences + `>= 3` complete quote blocks; **Level C** `3–6` sentences + `1` complete quote block.
+
 ### 3.2 Level A: 6-Step Internal Architecture
 
 Build every Level A reply in this exact logical sequence:
@@ -118,71 +120,25 @@ Build every Level A reply in this exact logical sequence:
 
 ---
 
-## 4. Visual, Typography, Color Coding, and OOXML Standard
+## 4. Typography Authority & Automated Word Continuous Line-Mapping
 
-All visual parameters below match `./typography_and_layout_spec.md` and `scripts/build_correspondence_docx.py --mode response_to_reviewers` verbatim.
+### 4.1 Visual, Typography, Three-Line Table & Inline Figure Authority
+All OOXML geometry, `Times New Roman` 4-slot lock, `12.0 / 10.5 / 9.0 pt` role ladder, monochrome `#000000` vs single locked Primary Blue (`#002FFE` modern / `#0070C0` classic) ink assignments, `1.0 pt / 0.75 pt` pure-white three-line table borders, and aspect-locked DrawingML inline image rules live exclusively in [`typography_and_layout_spec.md`](typography_and_layout_spec.md) (§1, §3–§7). Zero highlights, zero `#EFEFEF` or cell shading, zero consecutive blank paragraphs, and zero comments/tracked changes are enforced automatically by `scripts/audit_correspondence.py`.
 
-### 4.1 Page Geometry, Font Lock, and Ink Palette
+### 4.2 Automated Real Word Continuous Line-Mapping Protocol (`map_manuscript_lines.py`)
 
-| Property | Canonical V1.0 Standard (`response_to_reviewers`) | Audit Enforcement (`audit_correspondence.py`) |
-|---|---|---|
-| **Paper Size** | **A4 portrait**: `595.3 × 841.9 pt` (`21.0 × 29.7 cm`, `11906 × 16838 dxa`). US Letter (`--paper letter`, `612.0 × 792.0 pt`, `12240 × 15840 dxa`) accepted only when requested. | `PAGE-01`: Non-A4/Letter or landscape = `FAIL`; Letter in response mode = `WARN`. |
-| **Page Margins** | Top/Bottom **`72.0 pt`** (`2.54 cm`, `1440 dxa`); Left/Right **`90.0 pt`** (`3.175 cm`, `1800 dxa`); Header/Footer distance **`36.0 pt`** (`1.27 cm`, `720 dxa`). Printable A4 text width = `415.3 pt` (`14.65 cm`, `8306 dxa`, `5,274,310 EMU`). | `PAGE-02`: Clean pass T/B `63–75 pt`, L/R `69–93 pt`; `< 54 pt` or `> 108 pt` = `FAIL`. |
-| **Font Family** | **100% `Times New Roman`** across all four OOXML slots (`w:ascii`, `w:hAnsi`, `w:cs`, `w:eastAsia`) in `docDefaults`, `Normal`, and every run. | `FONT-01`: Any non-Times run (such as `Calibri`, `Arial`, `SimSun`, `Microsoft YaHei`, `MS Mincho`) outside equations = `FAIL`. |
-| **Ink Palette** | **Pure Black (`#000000`)** for document title, section headings, verbatim reviewer comments, tables, and captions. **Primary Blue (`#002FFE` Royal Blue default via `--blue-theme modern`; `#0070C0` Classic Office Blue optional via `--blue-theme classic`)** for `Response:` label, author reply prose, quote location labels, and italic verbatim quotes. | `COLOR-01` / `COLOR-02`: Lock strictly ONE blue hue per file. Mixing `#002FFE` and `#0070C0`, or using `#0000FF` or red text, = `FAIL`. |
-| **Highlights and Shading** | **Zero `<w:highlight>`** tags (no yellow highlights, no residual highlight tags). **Zero paragraph shading** (`<w:pPr>/<w:shd>`, including pasted `#EFEFEF` web-portal banner fills). **Zero table cell shading** (pure white fill only). | `HL-01`, `SHD-01`, `TBL-03`: Any highlight or non-white fill = `FAIL`. |
-| **Blank Spacers and Page Breaks** | **Zero consecutive empty spacer paragraphs** (`0` blank `<w:p/>` in generated files). Control vertical rhythm exclusively through real `before`/`after` pt spacing. Start major sections (`Response to Editor`, `Response to Reviewer #N`) with `<w:pageBreakBefore/>`. | `BLANK-01`: `>= 2` consecutive blank paragraphs = `FAIL`. `BLANK-02`: `> 10%` empty paragraphs = `WARN`. |
+Every line reference in the Response must trace to an actual Microsoft Word continuous-line render of the **final clean manuscript** after all prose, equation, figure, table, and pagination edits are locked:
 
-### 4.2 Complete Semantic Role-to-Typography Table
-
-| Semantic Role | Size (`w:sz`) | Color and Style | Alignment (`w:jc`) | Indents (`L / R / First / Hang`) | Spacing (`Before / After` in pt & dxa) | Line Spacing | Keep / Pagination |
-|---|---|---|---|---|---|---|---|
-| **Document Title** (`doc_title`) | `12.0 pt` (`24`) | `#000000` Bold | `left` | `0 / 0 / 0 / 0 pt` | `0 / 3.0 pt` (`0 / 60`) | `1.15×` (`276`) | `keepNext` |
-| **Manuscript Metadata Lines** (`doc_metadata_line`: `Manuscript ID`, `Title`, `Journal`, `Revision Stage`) | `10.5 pt` (`21`) | `#000000` Bold label + Regular value (*Journal* Italic) | `left` | `0 / 0 / 0 / 0 pt` | `0 / 2.0 pt` (`0 / 8.0 pt` final line) | `1.15×` (`276`) | `keepNext` |
-| **Opening Cover Note** (`cover_note_paragraph`) | `10.5 pt` (`21`) | `#000000` Regular | `both` | `0 / 0 / 0 / 0 pt` | `0 / 6.0 pt` (`0 / 120`) | `1.15×` (`276`) | `widowControl` |
-| **Major Section Heading** (`section_heading`) | `12.0 pt` (`24`) | `#000000` Bold | `left` | `0 / 0 / 0 / 0 pt` | `12.0 / 6.0 pt` (`240 / 120`) | `1.15×` (`276`) | `keepNext`; `<w:pageBreakBefore/>` between recipients |
-| **Subgroup Heading** (`sub_heading`) | `10.5 pt` (`21`) | `#000000` Bold | `left` | `0 / 0 / 0 / 0 pt` | `8.0 / 4.0 pt` (`160 / 80`) | `1.15×` (`276`) | `keepNext` |
-| **Verbatim Reviewer Comment** (`reviewer_comment`) | `10.5 pt` (`21`) | `#000000` Bold | `both` | `0 / 0 / 0 / 0 pt` | `9.0 / 4.0 pt` (`180 / 80`) | `1.15×` (`276`) | `keepNext` on final paragraph of comment block only |
-| **Response Lead** (`response_lead`) | `10.5 pt` (`21`) | Primary Blue (`#002FFE` or `#0070C0`): Bold inline **`Response: `** + Regular prose | `both` | `0 / 0 / 0 / 0 pt` | `0 / 5.0 pt` (`0 / 100`) | `1.15×` (`276`) | `widowControl` |
-| **Response Body** (`response_body`) | `10.5 pt` (`21`) | Primary Blue Regular | `both` | `0 / 0 / 0 / 0 pt` | `0 / 5.0 pt` (`0 / 100`) | `1.15×` (`276`) | `widowControl` |
-| **Response Action Bullet** (`response_bullet`) | `10.5 pt` (`21`) | Primary Blue Regular | `both` | `18.0 / 0 / 0 / 12.0 pt` (`360 / 0 / 0 / 240`) | `0 / 4.0 pt` (`0 / 80`) | `1.15×` (`276`) | `widowControl` |
-| **Quotation Location Label** (`quote_location_label`) | `10.5 pt` (`21`) | Primary Blue Bold | `left` | `0 / 0 / 0 / 0 pt` | `3.0 / 2.0 pt` (`60 / 40`) | `1.15×` (`276`) | `keepNext` (bound to quote below) |
-| **Verbatim Quotation Block** (`verbatim_quote`) | **`9.0 pt` (`18`)** default (`9.5 pt` / `19` accepted; never `< 9.0 pt`) | Primary Blue *Italic*, wrapped in `“...”` | `both` | `18.0 / 9.0 / 0 / 0 pt` (`360 / 180 / 0 / 0`) | `0 / 5.0 pt` (`0 / 100`) | `1.10×` (`264`) | `widowControl` |
-| **Table Caption** (`table_caption`) | `10.5 pt` (`21`) | `#000000` Bold label + Regular text | `left` | `0 / 0 / 0 / 0 pt` | `6.0 / 3.0 pt` (`120 / 60`) | `1.10×` (`264`) | `keepNext` |
-| **Table Header / Body Cells** | `9.0 pt` (`18`) | `#000000` Bold header / Regular body | `left` text, `center` or `right` numbers | Cell padding `3.0 pt` T/B (`60`), `5.0 pt` L/R (`100`) | `1.0 / 1.0 pt` (`20 / 20`) | `1.05×` (`252`) | `<w:tblHeader/>` on Row 0; `<w:cantSplit/>` on all rows |
-| **Table Footnote** (`table_note`) | `9.0 pt` (`18`) | `#000000` Regular | `left` | `0 / 0 / 0 / 0 pt` | `2.0 / 6.0 pt` (`40 / 120`) | `1.05×` (`252`) | `widowControl` |
-| **Embedded Figure Paragraph** (`figure_paragraph`) | Native inline image | DrawingML `<w:drawing><wp:inline>` | `center` (or `left`) | `0 / 0 / 0 / 0 pt` | `6.0 / 3.0 pt` (`120 / 60`) | `1.00×` (`240`) | `keepNext` (bound to caption below) |
-| **Figure Response Caption** (`figure_caption`) | `10.5 pt` (`21`) | `#000000` Bold label + Regular concise text | `both` | `0 / 0 / 0 / 0 pt` | `0 / 7.0 pt` (`0 / 140`) | `1.10×` (`264`) | `widowControl` |
-| **Closing Sign-Off** (`closing_line`) | `10.5 pt` (`21`) | `#000000` Regular | `left` | `0 / 0 / 0 / 0 pt` | `8.0 / 3.0 pt` (`160 / 60`) | `1.15×` (`276`) | `widowControl` |
-
-### 4.3 Three-Line Table and Embedded Figure Engineering Rules
-
-1. **Academic Three-Line Tables** (`Summary of Major Changes` and all response-specific diagnostic tables):
-   - **Top outer rule**: `single`, **`1.0 pt` (`w:sz="8"`)**, `#000000` (set on table `top` and Row 0 cell `top`).
-   - **Header divider rule (Row 0 bottom)**: `single`, **`0.75 pt` (`w:sz="6"`)**, `#000000` (never place a `none` top border on Row 1, which can overwrite Row 0's bottom border in Word/WPS).
-   - **Bottom outer rule (Final row bottom)**: `single`, **`1.0 pt` (`w:sz="8"`)**, `#000000` (set on table `bottom` and final row cell `bottom`).
-   - **Vertical and internal body rules**: `left`, `right`, `insideV`, and `insideH` strictly `w:val="none"` (`w:sz="0"`).
-   - **Cell fill**: pure white / clear (`shading: "none"`). Zero gray header fills or zebra striping.
-   - **Column geometry**: fixed table layout (`w:tblLayout w:type="fixed"`) with exact column widths summing to `content_width_dxa` (`8306 dxa` on A4, `8640 dxa` on Letter).
-
-2. **Embedded Revised Figures (`w:drawing`)**:
-   - Embed PNG or JPG/JPEG files via native DrawingML `<w:drawing><wp:inline>` (never legacy VML `<w:pict>`).
-   - Lock the exact native pixel aspect ratio (`<a:graphicFrameLocks noChangeAspect="1"/>`; aspect error `<= 0.002`, audited within `±2%`).
-   - Default max width `14.0 cm` (hard cap `content_width_emu` = `14.65 cm` on A4), max height `18.5 cm`, centered with `keepNext` binding the image to its caption below.
-
-### 4.4 Real Word Continuous Line-Mapping Protocol
-
-Every line reference in the Response must trace to an actual Microsoft Word render of the **final clean manuscript** after all prose, equation, figure, table, and pagination edits are locked:
-
-1. Open the final clean manuscript `.docx` in Microsoft Word with continuous line numbering active across the whole document.
-2. Repaginate and export to PDF with visible continuous line numbers.
-3. Verify the rendered line sequence runs continuously from Line `1` to the final line with zero resets or skips.
-4. Locate every verbatim Response quotation by unique start and end tokens in the rendered PDF.
-5. Format every manuscript location label with a real en dash (`–`, `U+2013`), never an ASCII hyphen:
-   - `Revised manuscript, Section 2.4, Lines 164–172:` (or `Revised manuscript, Lines 164–172:`).
-6. Format SI excerpts using SI-native section, table, or figure identifiers (`Supplementary Information, Section S2.1:`, `Supplementary Information, Table S3:`). Never attach main-manuscript line numbers to SI text.
-7. Synchronize **every** line reference across the entire Response after the final render: formal quotation labels, inline reply mentions, AND the `Summary of Major Changes` table. Updating quotation labels while leaving a summary table stale is a delivery failure.
-8. During early Markdown drafting before the final Word render exists, mark pending line numbers explicitly with `[VERIFY: exact line number]`. **Zero** `[VERIFY: ...]` tags may remain at delivery (`HYG-03` = `FAIL`). Never estimate line numbers from paragraph indices, XML node counts, or an older draft.
+1. **Automated Extraction & Backfill (Windows with Microsoft Word)**: Run `scripts/map_manuscript_lines.py --response-json draft.json --manuscript-docx final_clean.docx --export-tsv lines.tsv --export-pdf final_clean_numbered.pdf --out-json verified.json`. Internally, `scripts/export_word_lines.ps1` copies the manuscript to a temp file (source stays untouched), activates continuous numbering (`RestartMode = 0` / `wdRestartContinuous`, `CountBy = 1`), exports the matching visual PDF, and records every main-story rendered line (`body`, `table`, `suppressed`) with paragraph IDs.
+2. **Cross-Platform / Pre-Exported Mode (Linux / macOS / CI)**: Supply an exported TSV or numbered-line text file via `--line-map lines.tsv`.
+3. **Strict Verbatim Verification Rules**:
+   - Identical surface normalization runs on both sides (Unicode NFC, whitespace collapse, builder markup `**/*/*^{}/_{}`, straight/curly quotes, NBSP, soft hyphen, Unicode superscript/subscript digits, and `U+2011`/`U+2212`). Case, numbers, punctuation, and en dash (`–`) vs hyphen (`-`) stay strict.
+   - Line-break hyphenation (`cross-\nvalidation` and soft-broken `hydro-\nlogical`) is accepted only when uniquely matched.
+   - Explicit `[...]` or `[…]` omissions require `>= 6` words per segment, a unique opening segment, ordered match, and span `<= 2` adjacent paragraphs; unbracketed `...` is matched literally.
+   - Text inside tables or suppressed-line blocks is flagged `NOT_LINE_NUMBERED` (cite by `Table X`, never `Lines X–Y`).
+   - SI anchors (`Supplementary Information, Section S2.1:`, `Table S3:`) are skipped (`SKIPPED_SI`); attaching main-text `Lines` to an SI anchor fails (`SI_LINE_NUMBER_FORBIDDEN`).
+4. **En-Dash Formatting & Synchronization**: Verified locations emit `Line N` or `Lines X–Y` (real en dash `U+2013`), preserving section prefixes (`Revised manuscript, Section 2.4, Lines 164–172:`). Exact unambiguous old->new line ranges are synchronized across author prose and `summary_of_major_changes` automatically; any unmatched inline `Lines X–Y` mention triggers a warning rather than guessing.
+5. **Pre-Delivery Check-Only Gate**: Run `scripts/map_manuscript_lines.py --response-json verified.json --line-map lines.tsv --check-only` and confirm exit code `0` (`STATUS: READY`, `failed=0`, `stale=0`). Zero `[VERIFY: ...]` tags may remain at delivery (`HYG-03` = `FAIL`). Never estimate line numbers from XML counts or older drafts.
 
 ---
 
@@ -265,44 +221,21 @@ Enforce zero tolerance in all author-written prose, tables, and captions for:
 
 ---
 
-## 7. Complete Delivery Gate and QA Verification Checklist
+## 7. Complete Delivery Gate and QA Verification
 
-### 7.1 Automated Dual-Gate Command (`scripts/audit_correspondence.py`)
+### 7.1 Automated Gates (`map_manuscript_lines.py` & `audit_correspondence.py`)
+Run both deterministic gates documented in `SKILL.md` Stage 5:
+1. `scripts/map_manuscript_lines.py --response-json <final.json> --line-map <lines.tsv> --check-only` -> `STATUS: READY` (`failed=0`, `stale=0`).
+2. `scripts/audit_correspondence.py --mode response_to_reviewers <file.docx> --blue-theme <modern|classic>` (adding `--isolated-reviewer --reviewer-num <N>` for standalone per-reviewer files) -> `STATUS: READY` (`FAIL=0, WARN=0`) across all OOXML, table, image, stance, hygiene, and blindness rules in [`typography_and_layout_spec.md`](typography_and_layout_spec.md) §8.
 
-Run the bundled zero-dependency auditor on every generated `.docx` (and optionally on the Markdown draft before building Word):
+### 7.2 Non-Automated Evidence & Visual Verification Gates
 
-```bash
-# Combined single-file Response to Reviewers:
-python scripts/audit_correspondence.py \
-  --mode response_to_reviewers \
-  --blue-theme modern \
-  Response_to_Reviewers.docx
-
-# Standalone mutually blind per-reviewer file (example for Reviewer 1):
-python scripts/audit_correspondence.py \
-  --mode response_to_reviewers \
-  --blue-theme modern \
-  --isolated-reviewer \
-  --reviewer-num 1 \
-  Response_to_Reviewer_1.docx
-```
-
-Verify `STATUS: READY` (`FAIL = 0`, `WARN = 0`), or `PASS_WITH_WARNINGS` only when every remaining `WARN` is explicitly reviewed and justified.
-
-### 7.2 Mandatory Pre-Delivery Gate Checklist
-
-Every item below must pass (`FAIL = 0`) before calling any Response complete:
-
-| Gate Area | Exact Verification Criterion | Rule ID / Audit Artifact |
-|---|---|---|
-| **1. OOXML Clean State** | Track Changes OFF (`<w:trackRevisions>` absent), **`0` `<w:ins>`/`<w:del>` revisions**, **`0` Word comments** (`word/comments.xml` absent), well-formed ZIP/XML opening cleanly in Microsoft Word without repair prompts. | `XML-01`, `XML-02`, `XML-03` |
-| **2. Typography & Color Lock** | 100% `Times New Roman` (all 4 slots), strict `12.0 / 10.5 / 9.0 pt` ladder (`9.5 pt` optional quote size; never `< 9.0 pt`), `#000000` Bold comments vs single locked Primary Blue (`#002FFE` or `#0070C0`) responses and italic quotes, **`0` yellow or colored highlights**, **`0` paragraph shading**, **`0` consecutive blank paragraphs**. | `FONT-01..02`, `SIZE-01`, `COLOR-01..02`, `HL-01`, `SHD-01`, `BLANK-01..02`, `PAGE-01..02` |
-| **3. Three-Line Tables & Figures** | Every table has `1.0 pt` (`sz="8"`) top/bottom rules, `0.75 pt` (`sz="6"`) header divider, zero vertical or internal body rules, pure white fill. Every inline figure is valid PNG/JPG, aspect-locked (`<= 2%` drift), within page width, and legible at 100% zoom. | `TBL-01..04`, `IMG-01`, Visual Evidence Map |
-| **4. Verbatim Reviewer Integrity** | Comment count, numbering, order, and wording match the authoritative decision letter 100% verbatim; zero merged or truncated reviewer blocks; `Response:` cleanly separates each reply. | `STRUCT-01`, Reviewer-Block Integrity Check |
-| **5. Quotation & Line-Number Exactness** | Every quotation block matches the final clean manuscript or SI character-for-character (`ExactMatch = YES`). Every `Lines X–Y` reference (including inline mentions and `Summary of Major Changes`) matches the final Word continuous line-numbered PDF (`100% PASS`) using en dashes (`–`). | Quotation Audit, Line-Reference Audit, `HYG-04` |
-| **6. Claim, Numeric & Boundary Fidelity** | Every author claim traces to the frozen manuscript, SI, or analysis (`Supported = YES`). Every number, unit, CI, p value, and sample size matches frozen sources (`0` mismatches). Zero scientific-boundary or inference-ceiling violations. | Claim-to-Evidence Audit, Numeric Audit |
-| **7. Stance, Hygiene & Mutual Blindness** | Zero apologies (`STANCE-01`), zero flattery spam (`STANCE-02`), zero AI hype (`STANCE-03`), zero non-scientific time/funding excuses (`STANCE-04`), zero hostile rebukes or empty replies (`STANCE-05`), zero contractions/underscores/internal codes/placeholders/local paths (`HYG-01..04`, `PRIV-01`), and zero cross-reviewer leaks when `--isolated-reviewer` is active (`ISO-01`). | `STANCE-01..05`, `HYG-01..04`, `PRIV-01`, `ISO-01` |
-| **8. Visual Render & Frozen-Source Integrity** | Full Word/PDF visual page inspection confirms zero orphaned headings, zero split `Response:` or quotation labels, zero split figures/captions, zero overflowing tables, and zero blank pages. SHA-256 hashes of frozen manuscript and SI files remain unchanged. | Word Render QA, SHA-256 Source Hash Check |
+| Gate Area | Exact Human / Source Verification Criterion |
+|---|---|
+| **1. Verbatim Reviewer Integrity** | Comment count, numbering, order, and wording match the authoritative decision email 100% verbatim; zero merged or truncated reviewer blocks. |
+| **2. Claim, Numeric & Boundary Fidelity** | Every author claim traces to the frozen manuscript, SI, or analysis (`Supported = YES`). Every number, unit, CI, p value, and sample size matches frozen sources (`0` mismatches), with zero inference-ceiling violations. |
+| **3. Visual Render & Pagination** | Full Word/PDF visual inspection confirms zero orphaned headings, zero split `Response:` or quotation labels, zero split figures/captions, zero overflowing tables, legible figure text at 100% zoom, and zero blank pages. |
+| **4. Frozen-Source Hash Parity** | SHA-256 hashes of the frozen clean manuscript and SI files remain unchanged throughout Phase B. |
 
 ### 7.3 Bounded Delivery Verdict
 
